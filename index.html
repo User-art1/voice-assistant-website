@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Voice Assistant</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #141e30, #243b55);
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 100px;
+        }
+
+        h1 {
+            font-size: 40px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: none;
+            background-color: orange;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: darkorange;
+        }
+
+        #status {
+            margin-top: 30px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Mr. Assistant</h1>
+<button onclick="startListening()">Start Listening</button>
+<div id="status">Click the button and speak</div>
+
+<script>
+
+const statusDiv = document.getElementById("status");
+
+function speak(text) {
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.rate = 1;
+    speech.pitch = 1;
+    speech.lang = "en-IN";
+    window.speechSynthesis.speak(speech);
+    statusDiv.innerHTML = "Assistant: " + text;
+}
+
+function startListening() {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = "en-IN";
+    recognition.start();
+
+    statusDiv.innerHTML = "Listening...";
+
+    recognition.onresult = function(event) {
+        let command = event.results[0][0].transcript.toLowerCase();
+        statusDiv.innerHTML = "You said: " + command;
+        handleCommand(command);
+    };
+
+    recognition.onerror = function() {
+        speak("Sorry, I could not hear you.");
+    };
+}
+
+function convertWordsToNumbers(command) {
+    const numberWords = {
+        "zero":0,"one":1,"two":2,"three":3,"four":4,
+        "five":5,"six":6,"seven":7,"eight":8,"nine":9,
+        "ten":10,"eleven":11,"twelve":12,"thirteen":13,
+        "fourteen":14,"fifteen":15,"sixteen":16,
+        "seventeen":17,"eighteen":18,"nineteen":19,
+        "twenty":20
+    };
+
+    for (let word in numberWords) {
+        if (command.includes(word)) {
+            command = command.replace(word, numberWords[word]);
+        }
+    }
+    return command;
+}
+
+function handleCommand(command) {
+
+    command = convertWordsToNumbers(command);
+
+    // YouTube
+    if (command.includes("youtube")) {
+        speak("Searching on YouTube");
+        window.open("https://www.youtube.com/results?search_query=" + command.replace("youtube",""), "_blank");
+    }
+
+    // Open Google
+    else if (command.includes("open google")) {
+        speak("Opening Google");
+        window.open("https://www.google.com", "_blank");
+    }
+
+    // Open Gmail
+    else if (command.includes("open gmail")) {
+        speak("Opening Gmail");
+        window.open("https://mail.google.com", "_blank");
+    }
+
+    // Time
+    else if (command.includes("time")) {
+        let currentTime = new Date().toLocaleTimeString();
+        speak("The current time is " + currentTime);
+    }
+
+    // Date
+    else if (command.includes("date")) {
+        let today = new Date().toDateString();
+        speak("Today's date is " + today);
+    }
+
+    // Weather
+    else if (command.includes("weather")) {
+        speak("Opening weather information");
+        window.open("https://www.google.com/search?q=weather+today", "_blank");
+    }
+
+    // Google Search
+    else if (command.includes("search")) {
+        speak("Searching on Google");
+        window.open("https://www.google.com/search?q=" + command.replace("search",""), "_blank");
+    }
+
+    // Thank You
+    else if (command.includes("thank you") || command.includes("thanks")) {
+        speak("You're welcome!");
+    }
+
+    // Exit
+    else if (
+        command.includes("stop") ||
+        command.includes("exit") ||
+        command.includes("bye") ||
+        command.includes("goodbye") ||
+        command.includes("good bye")
+    ) {
+        speak("Goodbye! Have a nice day.");
+    }
+    
+    // Math Operations
+    else if (command.match(/[\d+\-*/x.]+/)) {
+
+        command = command.replace("what is", "");
+        command = command.replace("calculate", "");
+        command = command.replace("plus", "+");
+        command = command.replace("minus", "-");
+        command = command.replace("multiplied by", "*");
+        command = command.replace("multiply", "*");
+        command = command.replace("x", "*");
+        command = command.replace("divided by", "/");
+        command = command.replace("divide", "/");
+
+        try {
+            let expression = command.replace(/[^0-9+\-*/.]/g, "");
+            if (expression && !"+-*/".includes(expression.slice(-1))) {
+                let result = eval(expression);
+                speak("The result is " + result);
+            } else {
+                speak("Please say a complete mathematical expression.");
+            }
+        } catch {
+            speak("There was an error in calculation.");
+        }
+    }
+
+    else {
+        speak("Sorry, I did not understand that command.");
+    }
+}
+
+// Auto Greeting
+window.onload = function() {
+    speak("Voice assistant activated. How can I help you?");
+};
+
+</script>
+
+</body>
+</html>
